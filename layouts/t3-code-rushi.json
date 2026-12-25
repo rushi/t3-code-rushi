@@ -27,7 +27,7 @@
       "label": "Session title font",
       "description": "The font of session titles in the sidebar. A narrow one fits longer titles.",
       "default": "Inter Tight",
-      "choices": [{ "value": "Inter Tight", "label": "Inter Tight" }, { "value": "Arial Narrow", "label": "Arial Narrow" }, { "value": "interface", "label": "Interface font" }]
+      "choices": [{ "value": "Inter Tight", "label": "Inter Tight" }, { "value": "interface", "label": "Interface font" }]
     },
     "sidebar_font_size": {
       "kind": "choice",

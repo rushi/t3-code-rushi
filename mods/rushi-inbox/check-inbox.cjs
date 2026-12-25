@@ -2841,15 +2841,15 @@ test("init() guards malformed localStorage JSON for changes and scope", () => {
 
 test("a session's title is in the sidebar's font and size on a card, a settled row and a search result; the space's name isn't", () => {
   const f = fixture(); f.add("A"); f.add("B"); f.label("B", "settled", "500:0"); f.mod.open = true;
-  f.options = { sidebar_font: "Arial Narrow", sidebar_font_size: "13" };
+  f.options = { sidebar_font: "Some Font", sidebar_font_size: "13" };
   const drawn = (id, text) => {
     const style = kit.walk(find(f.tree, id)).findLast((n) => n.items?.[0] === text)?.style;
     return [style?.font_family, style?.text_size].map((v) => v && plain(v)[0]);
   };
   f.render(1500);
-  assert.deepEqual(drawn("card-A", "A"), ["Arial Narrow", 13]);
+  assert.deepEqual(drawn("card-A", "A"), ["Some Font", 13]);
   assert.deepEqual(drawn("card-A", "One"), [undefined, undefined]);
-  assert.deepEqual(drawn("slim-B", "B"), ["Arial Narrow", 13]);
+  assert.deepEqual(drawn("slim-B", "B"), ["Some Font", 13]);
   searchInbox(f).query("A");
-  assert.deepEqual(drawn("search-result-A", "A"), ["Arial Narrow", 13]);
+  assert.deepEqual(drawn("search-result-A", "A"), ["Some Font", 13]);
 });
