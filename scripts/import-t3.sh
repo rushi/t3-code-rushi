@@ -14,6 +14,9 @@ t3=$(cd "$1" && pwd)
 # Our names for the two mods. `t3-agents.rows` and `t3-inbox.rows` are shared state T3's own mods read, so they stay.
 rename() { perl -pi -e 's/(?<![\w-])t3-(agents|inbox)(?![\w]|\.rows)/rushi-$1/g' "$@"; }
 
+# T3 writes these in Chinese; ours are English translations, kept on main.
+translated="GLOSSARY.md docs/internals/layout-implementation.md docs/internals/storage.md docs/internals/t3-tokens.md"
+
 write() {
   to=$1
   mkdir -p "$to/mods" "$to/shared" "$to/layouts" "$to/scripts" "$to/tests/fixtures" "$to/docs"
@@ -59,7 +62,13 @@ write() {
   cp -R "$t3/types" "$to/types"
   cp -R "$t3/docs/internals" "$to/docs/internals"
   cp "$t3/AGENTS.md" "$to/docs/internals/t3-rules.md"
-  cp "$t3/GLOSSARY.md" "$t3/LICENSE" "$to/"
+  cp "$t3/LICENSE" "$to/"
+  for f in $translated; do [ ! -f "$to/$f" ] || unlink "$to/$f"; done
+  find "$to/shared" "$to/mods" "$to/docs" "$to/tests" -name '*.js' -o -name '*.cjs' -o -name '*.md' | while read -r f; do
+    perl "$root/scripts/english.pl" "$f" > "$to/.english" || exit 1
+    cat "$to/.english" > "$f"
+  done || return 1
+  unlink "$to/.english"
 }
 
 if [ $# -eq 3 ]; then
@@ -73,7 +82,9 @@ branch=vendor/herdr-t3
 mkdir -p /tmp/ai-temp-data
 tree=$(mktemp -d /tmp/ai-temp-data/vendor.XXXXXX)/tree
 trap 'git -C "$root" worktree remove --force "$tree" 2>/dev/null || true' EXIT
+was=
 if git -C "$root" rev-parse -q --verify "refs/heads/$branch" >/dev/null; then
+  was=$(git -C "$root" log -1 --format=%b "$branch")
   git -C "$root" worktree add -q "$tree" "$branch"
   git -C "$tree" rm -rqf .
 else
@@ -81,6 +92,11 @@ else
 fi
 write "$tree"
 git -C "$tree" add -Af
-if git -C "$tree" diff --cached --quiet; then echo "$branch already has this version"; exit; fi
-git -C "$tree" commit -q -m "vendor: herdr-t3 $(git -C "$t3" rev-parse --short=7 HEAD)" -m "$(git -C "$t3" rev-parse HEAD)"
+now=$(git -C "$t3" rev-parse HEAD)
+if [ "$was" = "$now" ] && git -C "$tree" diff --cached --quiet; then echo "$branch already has this version"; exit; fi
+# Empty when only the Chinese docs changed: the branch still says which T3 it is.
+git -C "$tree" commit -q --allow-empty -m "vendor: herdr-t3 $(git -C "$t3" rev-parse --short=7 HEAD)" -m "$now"
 git -C "$root" log -1 --format='%h %s' "$branch"
+[ -n "$was" ] || exit 0
+changed=$(git -C "$t3" diff --name-only "$was" "$now" -- $translated 2>/dev/null) || changed="$translated (couldn't compare with $was)"
+[ -z "$changed" ] || printf 'T3 changed what these translate. Bring it into ours, from git -C %s diff %s %s -- <file>:\n%s\n' "$t3" "$was" "$now" "$changed"
