@@ -26,13 +26,13 @@
       "kind": "choice",
       "label": "Session title font",
       "description": "The font of session titles in the sidebar. A narrow one fits longer titles.",
-      "default": "Avenir Next Condensed",
-      "choices": [{ "value": "Avenir Next Condensed", "label": "Avenir Next Condensed" }, { "value": "Arial Narrow", "label": "Arial Narrow" }, { "value": "interface", "label": "Interface font" }]
+      "default": "Inter Tight",
+      "choices": [{ "value": "Inter Tight", "label": "Inter Tight" }, { "value": "Arial Narrow", "label": "Arial Narrow" }, { "value": "interface", "label": "Interface font" }]
     },
     "sidebar_font_size": {
       "kind": "choice",
       "label": "Session title size",
-      "default": "14",
+      "default": "13",
       "choices": [{ "value": "12", "label": "12" }, { "value": "13", "label": "13" }, { "value": "14", "label": "14" }]
     },
     "working_mark": {

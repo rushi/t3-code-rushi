@@ -60,7 +60,7 @@ const AGENTS = [
   const h = sidebar({ agents: AGENTS });
   for (const [address, text] of [["t1", "Fix the refund rounding"], ["t3", "Port the tabs"], ["t4", "Publish the package"]]) {
     const { font_family, text_size } = h.title(address, text).style;
-    assert.deepEqual([font_family, text_size], ["Avenir Next Condensed", 14], text);
+    assert.deepEqual([font_family, text_size], ["Inter Tight", 13], text);
   }
   assert.equal(walk(h.row("t1")).find((n) => n.items?.[0] === "5m").style.font_family, undefined, "the time keeps the interface font");
   for (const address of ["t1", "t3"]) assert.deepEqual([h.mark(address).source, h.mark(address).style.spin, h.mark(address).style.text_color], ["mods/rushi-agents/icons/spinner.svg", 900, "WORKING"], address);
@@ -77,7 +77,7 @@ const AGENTS = [
 {
   const h = sidebar({ agents: [...AGENTS, { address: "t9", space: "shop", status: "working", parent: "t1", title: "Read the ledger" }] });
   h.fire("fold-t1", "on_click", {});
-  assert.equal(h.title("t9", "Read the ledger").style.font_family, "Avenir Next Condensed", "a sub-agent's too");
+  assert.equal(h.title("t9", "Read the ledger").style.font_family, "Inter Tight", "a sub-agent's too");
   assert.equal(h.mark("t9").style.spin, 900);
 }
 
