@@ -14,6 +14,8 @@ Then pick **T3 Code (Rushi)** in Settings › Look. `cmd-alt-l` flips between th
 
 The installer adds two mods, one layout and its keys. It saves your `keys.json` first and leaves herdr-t3's and Review's files alone. Pins and settled agents are shared by both layouts.
 
+Installing again keeps the shortcuts you changed or removed for this layout. To get the standard ones back, delete `layout:t3-code-rushi` from `keys.json` and install again. Change the layout itself in this repository: an edit made to the installed copy is moved to a `.bak-` file beside it.
+
 ## What differs from herdr-t3
 
 - In Lists, a folder is a small label with its sessions indented under it. Clicking its name does nothing; its arrow folds it.

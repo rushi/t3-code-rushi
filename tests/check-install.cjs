@@ -79,6 +79,30 @@ function home({ without = [], keys = KEYS, check = 0 } = {}) {
   assert.equal(h.keys()["layout:t3-code-rushi"]["cmd-alt-l"], "layout.switch:herdr-t3");
 }
 
+// keys.json put back from the installer's own backup, or reset by Herdr and refilled by T3's update: our sections are gone, which
+// isn't the person taking each key out.
+for (const [what, reset] of [["the backup", () => KEYS], ["a reset", () => ({ global: {}, "layout:herdr-t3": KEYS["layout:herdr-t3"], "mod:t3-agents": close, "mod:t3-inbox": close })]]) {
+  const h = home();
+  h.install();
+  const first = h.keys();
+  fs.writeFileSync(path.join(h.dir, "keys.json"), JSON.stringify(reset()));
+  assert.equal(h.install().code, 0);
+  for (const s of ["layout:t3-code-rushi", "layout:herdr-t3", "mod:rushi-agents", "mod:rushi-inbox"]) assert.deepEqual(h.keys()[s], first[s], `after ${what}: ${s}`);
+}
+
+// The person's own edits to the installed layout are kept beside the new one; an untouched one just gives way.
+{
+  const h = home(), at = path.join(h.dir, "layouts/t3-code-rushi.json"), kept = () => files(path.join(h.dir, "layouts")).filter((f) => f.startsWith("t3-code-rushi.json.bak-"));
+  h.install(); h.install();
+  assert.deepEqual(kept(), []);
+  const edited = fs.readFileSync(at, "utf8").replace('"type": "row"', '"type": "row", "theme": "ink"');
+  fs.writeFileSync(at, edited);
+  const done = h.install();
+  assert.deepEqual(kept().map((f) => fs.readFileSync(path.join(h.dir, "layouts", f), "utf8")), [edited]);
+  assert.match(done.out, /t3-code-rushi\.json\.bak-/, "and it says so");
+  assert.equal(fs.readFileSync(at, "utf8"), fs.readFileSync(path.join(ROOT, "layouts/t3-code-rushi.json"), "utf8"));
+}
+
 for (const [what, options, says] of [["a missing T3 mod", { without: ["t3-tabs"] }, /t3-tabs/], ["no Review", { without: ["review"] }, /review/],
   ["no herdr-t3 layout", { without: ["herdr-t3"] }, /herdr-t3/], ["a mod Herdr refuses", { check: 1 }, /rushi-agents/]]) {
   const h = home(options), before = hashTree(h.dir), done = h.install();

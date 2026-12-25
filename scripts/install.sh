@@ -18,7 +18,8 @@ for mod in rushi-agents rushi-inbox; do
 done
 
 # Our keys are herdr-t3's as installed. The base file is what the last install gave: a key that differs from it is the
-# person's own, moved or removed, and stays so; the rest follow T3.
+# person's own, moved or removed, and stays so; the rest follow T3. A section that's gone was reset, not emptied key by key:
+# it starts over, and herdr-t3's with ours, as T3's update brings that one back without our key.
 base=$app/.t3-code-rushi-keys.json
 [ -f "$base" ] || echo '{}' > "$root/.build/base.json"
 [ ! -f "$base" ] || cp "$base" "$root/.build/base.json"
@@ -28,7 +29,8 @@ jq --slurpfile base "$root/.build/base.json" '
       "mod:rushi-agents": ($now["mod:t3-agents"] // {}), "mod:rushi-inbox": ($now["mod:t3-inbox"] // {}),
       "layout:herdr-t3": { "cmd-alt-l": "layout.switch:t3-code-rushi" } } as $given
   | reduce ($given | keys[]) as $s ({ keys: $now, given: $given };
-      ($now[$s] // {}) as $mine | ($base[$s] // {}) as $was
+      ($now[$s] // {}) as $mine
+      | (if ($now | has($s)) and ($now | has("layout:t3-code-rushi")) then $base[$s] // {} else {} end) as $was
       | ($mine | with_entries(select($was[.key] != .value))) as $own
       | ($was | with_entries(select(.key as $k | $mine | has($k) | not))) as $removed
       | .keys[$s] = (if $s == "layout:herdr-t3" then $mine else {} end)
@@ -37,11 +39,17 @@ jq --slurpfile base "$root/.build/base.json" '
 for mod in rushi-agents rushi-inbox; do
   rsync -a --delete --delete-excluded --exclude '/check*' --exclude gpui-kit.d.ts --exclude jsconfig.json "$root/.build/mods/$mod/" "$app/mods/$mod/"
 done
-cp "$root/layouts/t3-code-rushi.svg" "$root/layouts/t3-code-rushi.json" "$app/layouts/"
+# The installed layout, if someone changed it since the last install, is kept beside the new one.
+layout=$app/layouts/t3-code-rushi.json new=$root/layouts/t3-code-rushi.json stamp=$(date +%Y%m%d%H%M%S)
+if [ -f "$layout" ] && ! cmp -s "$layout" "$new" && [ "$(cksum < "$layout")" != "$(jq -r '.installed // ""' "$root/.build/base.json")" ]; then
+  cp -p "$layout" "$layout.bak-$stamp"
+  echo "Your changes to the installed layout are in $layout.bak-$stamp"
+fi
+cp "$root/layouts/t3-code-rushi.svg" "$new" "$app/layouts/"
 if ! jq -e --slurpfile new "$root/.build/keys.json" '. == $new[0].keys' "$app/keys.json" >/dev/null; then
-  cp -p "$app/keys.json" "$app/keys.json.bak-$(date +%Y%m%d%H%M%S)"
+  cp -p "$app/keys.json" "$app/keys.json.bak-$stamp"
   jq .keys "$root/.build/keys.json" > "$app/.keys.json.new"
   mv "$app/.keys.json.new" "$app/keys.json"
 fi
-jq .given "$root/.build/keys.json" > "$base"
+jq --arg sum "$(cksum < "$new")" '.given + { installed: $sum }' "$root/.build/keys.json" > "$base"
 echo 'Installed. Pick "T3 Code (Rushi)" in Settings > Look, or press cmd-alt-l in herdr-t3.'

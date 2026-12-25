@@ -18,13 +18,15 @@ const settle = async () => { for (let still = 0; still < 3; still = out ? 0 : st
 
 // One Herdr: mods in it share state and globalThis. `spaces`: name -> folder, live.
 function herdr(spaces, { checking = false } = {}) {
-  const h = { now: 1e6, state: {}, configs: [], scans: [], app: tempDir("app"), folders: spaces, checking };
+  const h = { now: 1e6, visible: true, state: {}, configs: [], scans: [], app: tempDir("app"), folders: spaces, checking };
   const list = () => Object.entries(h.folders).map(([name, folder]) => ({ id: name, name, folder, machine: null, tabs: [] }));
   h.context = vm.createContext({
     image: (src) => kit.elements()("image", src), svg: (src) => kit.elements()("svg", src), h_flex: kit.elements(),
     checking: () => h.checking, settings: () => ({}), run() {}, spaces: list, panes: () => [],
     shared: (k) => h.state[k], setShared: (k, v) => { h.state[k] = JSON.parse(JSON.stringify(v)); }, appHome: () => h.app,
-    readTextFile: (p) => counted(fs.promises.readFile(p, "utf8").catch(() => null)),
+    // As Herdr's: null for a missing file, and it throws for one that isn't text.
+    readTextFile: (p) => counted(fs.promises.readFile(p).then((b) => new TextDecoder("utf-8", { fatal: true }).decode(b), () => null)),
+    window: () => ({ visible: h.visible }),
     exec: (cmd, args, { cwd } = {}) => counted(new Promise((done) => {
       if (args[1].includes("rev-parse")) (args[1].includes(".herdr.json") ? h.configs : h.scans).push(args.slice(3));
       execFile(cmd, args, { cwd, maxBuffer: 1e8 }, (e, stdout) => done({ code: e ? e.code ?? 1 : 0, stdout }));
@@ -84,6 +86,23 @@ function shop() {
     assert.equal(h.icon("admin"), "BRAND", "one that names no icon is passed over");
     assert.equal(h.icon("web"), "FAVICON", "a missing file leaves it to T3's lookup, not to the .herdr.json above");
     assert.deepEqual(kit.plain(h.scans), [[`${root}/apps/web`]], "T3 is asked only for what's left");
+  }
+  {
+    // One that can't be read costs only itself its icon.
+    const bad = shop(), good = shop();
+    fs.writeFileSync(path.join(bad, ".herdr.json"), Buffer.from([0xff, 0xfe, 0x00]));
+    put(bad, "favicon.svg", "FAVICON");
+    const h = herdr({ bad, good });
+    h.draw(); await settle();
+    assert.deepEqual([h.icon("bad"), h.icon("good")], ["FAVICON", "BRAND"]);
+  }
+  {
+    // Behind other windows or minimized, nothing is looked up; back in view, it is.
+    const h = herdr({ top: shop() });
+    h.visible = false; h.ours.refreshIcons(); await settle();
+    assert.deepEqual(h.configs, []);
+    h.visible = true; h.ours.refreshIcons(); await settle();
+    assert.equal(h.icon("top"), "BRAND");
   }
   {
     // Outside Git a folder is its own project.

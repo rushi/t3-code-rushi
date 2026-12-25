@@ -39,7 +39,8 @@ export async function lookUpConfigured(on, dirs, take, rest) {
   const own = await Promise.all(dirs.map(async (_dir, i) => {
     const top = out[2 * i];
     for (const dir of (out[2 * i + 1] ?? "").split("\n").filter(Boolean)) {
-      const icon = readIconPath(dir, await readTextFile(`${top}/${dir}/.herdr.json`, { on }));
+      // It throws for a file that isn't text, which would take the whole batch's icons with it.
+      const icon = readIconPath(dir, await readTextFile(`${top}/${dir}/.herdr.json`, { on }).catch(() => null));
       if (icon !== undefined) return icon && take(on, top, icon, null).catch(() => null);
     }
     return null;
