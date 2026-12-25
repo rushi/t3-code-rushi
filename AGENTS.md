@@ -22,6 +22,7 @@ What differs from T3's rules:
 Everything on the `vendor/herdr-t3` branch is T3's. What we changed in it is `git diff vendor/herdr-t3 -- mods shared layouts`, and the smaller that diff, the easier T3's next version merges:
 
 - Put our logic in files of our own. A T3 file gets an import and a call.
+- Hook in front of or behind a T3 function, not in its middle: `lookUpConfigured` runs before T3's `lookUpAll` instead of inside it, as T3 edits the inside.
 - Don't reformat, reorder, rename or tidy anything in a T3 file.
 - When ours replaces a T3 function, delete T3's. A later change to it then conflicts instead of passing unseen.
 - Keep the layout's node ids and the shared keys in `shared/store.js`, `t3-agents.rows` and `t3-inbox.rows` included. T3's mods and Review read them.
@@ -40,6 +41,8 @@ The person's Herdr is live: read its state, never drive, restart or stop it. The
 1. In a herdr-t3 checkout: `git pull`, then its own `scripts/update.sh`, so the installed T3 is the same version.
 2. `scripts/import-t3.sh <herdr-t3 checkout>`
 3. `git merge vendor/herdr-t3`
-4. A conflict in a T3 file: take T3's new code, then put our hook back. `git diff vendor/herdr-t3~1 HEAD -- <file>` shows our hooks as they were. If T3 changed a function we deleted, see whether our replacement needs the same change.
+4. A conflict in a T3 file. What T3 changed: `git diff vendor/herdr-t3~1 vendor/herdr-t3 -- <file>`. What we had: `git diff vendor/herdr-t3~1 HEAD -- <file>`.
+   - Around one of our calls: take T3's new code and put the call back.
+   - In a T3 function we deleted: keep it deleted, and see whether our replacement needs the same change. The headings of the Lists groups are in `mods/rushi-agents/headings.js`.
 5. `git diff ORIG_HEAD -- layouts`: look over new blocks and options. `install.sh` picks up T3's new keys itself.
 6. `scripts/check.sh`, `scripts/install.sh`, then compare both layouts with `cmd-alt-l`.
