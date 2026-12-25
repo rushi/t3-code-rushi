@@ -13,6 +13,9 @@ const OWN = {
   opencode: (s) => s.replace(MARK.opencode, ""),
 };
 
+// omp's "π: <session>", or "π <mark> <session>" with its state's mark or a spinner's frame, never a letter.
+const ompTitle = (s) => clean(s).replace(/^π(:|\s+[^\p{L}\p{N}\s]+|\s*$)\s*/u, "");
+
 // What a pane runs, for its icon: its program, or for a mod pane what its mod gives in shared("<mod>.program") ({ icon, tint }).
 export const programOf = (x) => x.mod ? shared(`${x.mod}.program`) ?? null : x.program;
 
@@ -46,6 +49,7 @@ export function namer({ terminals: all = terminals(), spaces: sp = spaces(), age
     // A name someone gave the pane beats all: an agent carries it as pane_name, a pane (which has `terminal`) as name.
     const given = x.pane_name ?? ("terminal" in x ? x.name : null);
     if (given) return given;
+    if (x.program?.key === "omp") x = { ...x, title: ompTitle(x.title) };
     // A mod pane goes by the title its mod gives it in shared("<mod>.titles"), keyed by its tab; else its folder name.
     if (x.mod) return shared(`${x.mod}.titles`)?.[x.tab] || x.title;
     const address = x.address ?? x.terminal;
@@ -63,7 +67,7 @@ export function namer({ terminals: all = terminals(), spaces: sp = spaces(), age
     const tabName = x.status != null && tab?.named && !sub(address) && tab.name;
     const title = telling && live;
     return (x.program?.key === "pi" && term.get(address)?.labels?.["pi.session"])
-      || (tabName && (leads.get(x.tab) ?? 0) < 2 ? tabName : (title || tabName))
+      || (tabName && (leads.get(x.tab) ?? 0) < 2 ? tabName : title && tabName && title !== tabName ? `${tabName} · ${title}` : (title || tabName))
       || x.program?.name || address || "shell";
   };
 }

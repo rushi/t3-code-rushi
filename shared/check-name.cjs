@@ -58,14 +58,15 @@ delete terms[0].labels["pi.session"];
   assert.equal(named(piA), "Release", "first unnamed Pi in a split named tab keeps the tab name");
   assert.equal(named(piB), "Release", "second unnamed Pi in a split named tab keeps the tab name");
 
-  // Two agents with telling titles each keep their own title instead of sharing the tab name.
+  // Two agents with telling titles each show the tab's name, so renaming it shows, then their own title.
   const tellingA = { ...piA, program: claude, title: "✳ Fix auth" };
   const tellingB = { ...piB, program: opencode, title: "OC | Review PR" };
-  assert.equal(named(tellingA), "Fix auth", "telling title beats tab name in a shared tab");
-  assert.equal(named(tellingB), "Review PR", "second telling title keeps its own name in a shared tab");
+  assert.equal(named(tellingA), "Release · Fix auth", "the name someone gave a shared tab, then the agent's own title");
+  assert.equal(named(tellingB), "Release · Review PR", "each stays apart from the other");
+  assert.equal(named({ ...tellingA, title: "✳ Release" }), "Release", "a title that is the tab's name isn't said twice");
 
   // One telling title and one untitled: the telling one uses its title, the untitled falls back to the tab name.
-  assert.equal(named(tellingA), "Fix auth");
+  assert.equal(named(tellingA), "Release · Fix auth");
   assert.equal(named(piB), "Release", "untitled peer still falls back to the named tab");
 
   // A Pi with pi.session in a split tab still prioritizes its session name.
