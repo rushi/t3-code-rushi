@@ -13,6 +13,7 @@ import { agentEntries, agentStatus, STACK, RANK, SECTION } from "./rows.js";
 import { sidebarParts } from "./sidebar.js";
 import { KEY, closedKey, readLocal } from "./store.js";
 import { prunePins, setPinned } from "./pins.js";
+import { keepIconsFresh } from "./icon-share.js";
 const SORTS = [
   { id: "priority", label: "Priority", icon: "clock" },
   { id: "grouped", label: "Grouped by space", icon: "layers" },
@@ -46,6 +47,7 @@ export default class Agents extends View {
       return;
     }
     stopsInit(this, cx);
+    keepIconsFresh(cx);
     this.listScroll = ScrollHandle.new();
     // pane.go onto this list (mod.json's "focusable"): the keyboard starts at the heading's button.
     cx.spawn(async (cx) => {

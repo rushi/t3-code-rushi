@@ -26,6 +26,7 @@ put("shared/store.js", store);
 put("shared/tip.js", `import { alpha } from "./color.js";\nexport const tip = alpha;\n`);
 put("shared/color.js", "export const alpha = 1;\n");
 put("shared/panel.js", "export const panel = 1;\n");
+for (const f of ["space-arrival", "project"]) put(`shared/${f}.js`, "");
 put("shared/check-kit.js", "module.exports = {};\n");
 put("shared/check-color.cjs", `require("./check-kit.js");\n`);
 put("shared/check-tip.cjs", `require("../mods/t3-tabs/check-kit.js");\n`);
@@ -47,7 +48,8 @@ assert.equal(done.code, 0, done.err);
 assert.deepEqual(files(dir), ["GLOSSARY.md", "LICENSE", "docs/internals/storage.md", "docs/internals/t3-rules.md", "layouts/t3-code-rushi.json",
   "layouts/t3-code-rushi.svg", "mods/rushi-agents/icons/pin.svg", "mods/rushi-agents/main.js", "mods/rushi-agents/mod.json", "mods/rushi-agents/rows.js",
   "mods/rushi-inbox/check-inbox.cjs", "mods/rushi-inbox/main.js", "scripts/render-guard.cjs", "shared/check-color.cjs", "shared/check-kit.js", "shared/color.js",
-  "shared/store.js", "shared/tip.js", "tests/fixtures/herdr-t3.json", "types/herdr.d.ts"],
+  "shared/store.js", "shared/tip.js", "tests/fixtures/herdr-t3.json",
+  ...["color", "project", "space-arrival", "store"].map((f) => `tests/fixtures/t3-project/${f}.js`), "types/herdr.d.ts"],
   "what the two mods reach, each shared file once; no check that needs a mod we don't have");
 assert.match(done.out, /check-tip\.cjs/, "the check left out is named");
 
@@ -84,7 +86,7 @@ assert.deepEqual(hashTree(again), hashTree(dir), "the same T3 gives the same fil
   git(up, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "color");
   assert.equal(run().code, 0);
   assert.equal(log().length, 2);
-  assert.deepEqual(git(repo, "diff", "--name-only", "vendor/herdr-t3~1", "vendor/herdr-t3").split("\n"), ["shared/color.js"]);
+  assert.deepEqual(git(repo, "diff", "--name-only", "vendor/herdr-t3~1", "vendor/herdr-t3").split("\n"), ["shared/color.js", "tests/fixtures/t3-project/color.js"]);
   assert.deepEqual(files(path.join(repo, "scripts")), ["import-t3.sh", "needs.sh"]);
   assert.equal(git(repo, "worktree", "list").split("\n").length, 1, "its worktree is gone");
 }

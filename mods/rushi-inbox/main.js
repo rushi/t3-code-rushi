@@ -22,6 +22,7 @@ import { KEY, readLocal } from "./store.js";
 import { rememberNotice, forgetNotice, undoNotice } from "./notice.js";
 import { prunePins } from "./pins.js";
 import { writeLabel } from "./labels.js";
+import { keepIconsFresh } from "./icon-share.js";
 
 // A label write render keeps asking for waits this long (ms) after failing.
 const RETRY = 60000;
@@ -48,6 +49,7 @@ export default class Inbox extends View {
   init(_props, cx) {
     if (props()?.customSnooze) return initCustom(this, cx);
     stopsInit(this, cx);
+    keepIconsFresh(cx);
     this.worktrees = inboxWorktrees();
     this.listScroll = ScrollHandle.new();
     this.searchScroll = ScrollHandle.new();

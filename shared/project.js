@@ -9,6 +9,7 @@ import * as fs from "fs/promises";
 import { KEY } from "./store.js";
 import { alpha } from "./color.js";
 import { prepareSpace } from "./space-arrival.js";
+import { CONFIG_SCAN, configuredIcon, foundIcons } from "./icon-config.js";
 
 // T3's project colors in its order, each as Tailwind's 400 (dark themes) and 600 (light).
 const PALETTE = [
@@ -105,18 +106,20 @@ const ICON_SCAN = `for d; do top=$(cd "$d" 2>/dev/null && git --no-optional-lock
   [ -n "$top" ] || top=$d; hit=
   for f in ${PLACES.join(" ")}; do [ -f "$top/$f" ] && { hit=$f; break; }; done
   last=; [ -f "$top/${FLUTTER_ICON}" ] && last=${FLUTTER_ICON}
-  printf '%s\\0%s\\0%s\\0' "$top" "$hit" "$last"; done`;
+  printf '%s\\0%s\\0%s\\0' "$top" "$hit" "$last"
+  ${CONFIG_SCAN}; printf '\\0'; done`;
 
 // The icon of the project each folder is in, copied under the app's folder (images show only from there); null if it has
 // none, undefined if it couldn't be read. All through exec and readTextFile, so another machine's space works the same.
 async function lookUpAll(on, dirs) {
   const out = (await exec("sh", ["-c", ICON_SCAN, "sh", ...dirs], { on })).stdout.split("\0");
-  return Promise.all(dirs.map((dir, i) => finishLook(on, out[3 * i] || dir, out[3 * i + 1] || null, out[3 * i + 2] || null)
+  return Promise.all(dirs.map((dir, i) => finishLook(on, out[4 * i] || dir, out[4 * i + 1] || null, out[4 * i + 2] || null, out[4 * i + 3])
     .catch(() => undefined)));
 }
 
-async function finishLook(on, root, hit, fallback) {
+async function finishLook(on, root, hit, fallback, configs = "") {
   const first = async (paths) => (await exec("sh", ["-c", 'for f; do [ -f "$f" ] && { printf %s "$f"; exit; }; done', "sh", ...paths], { cwd: root, on })).stdout || null;
+  hit = await configuredIcon(configs.split("\n").filter(Boolean), (f) => readTextFile(`${root}/${f}`, { on }), first) ?? hit;
   for (const page of PAGES) {
     if (hit) break;
     const link = linkedIcon((await readTextFile(`${root}/${page}`, { on })) ?? ""), href = link?.replace(/^\//, "");
@@ -160,19 +163,19 @@ export const newTab = (s) => {
 
 // Shared KEY.spaceIcons: [machine, folder] -> the copy's path or null, so every mod shows what one found.
 // shortcut: folders with an icon that no space uses any more stay listed; prune them if the list ever grows noticeably.
-const looked = () => (globalThis.t3ProjectLooked ??= new Map()); // [machine, folder] -> when any copy last looked
+const looked = () => (globalThis.rushiIconLooked ??= new Map()); // [machine, folder] -> when any copy last looked
 const lastIcon = new Map(); // space -> its icon where it last had an answer
-const iconKey = (s, ps) => JSON.stringify([s.machine ?? null, placeOf(s, ps)]);
+export const iconKey = (s, ps) => JSON.stringify([s.machine ?? null, placeOf(s, ps)]);
 const iconsOf = (ps) => (ps ? drawOf(ps).icons ??= shared(KEY.spaceIcons) ?? {} : shared(KEY.spaceIcons) ?? {});
 const fontOf = (ps) => (ps ? drawOf(ps).font ??= settings().font_family ?? "JetBrains Mono" : settings().font_family ?? "JetBrains Mono");
-function projectIcon(s, ps, follow) {
+export function projectIcon(s, ps, follow) {
   const folder = placeOf(s, ps);
   if (!folder) return null;
   const key = iconKey(s, ps), icons = iconsOf(ps), known = icons[key] ?? null;
   if (checking()) return known;
   const seen = looked();
-  // As T3's cache: a missing icon is looked for again sooner than a found one.
-  const stale = !seen.has(key) || Date.now() - seen.get(key) > (known ? 600000 : 60000);
+  // Not T3's ten minutes for a found one: an edited .herdr.json should show.
+  const stale = !seen.has(key) || Date.now() - seen.get(key) >= 60000;
   if (stale && !(follow && key in icons)) {
     seen.set(key, Date.now());
     lookLater(s.machine ?? null, key, folder);
@@ -206,6 +209,7 @@ async function scanIcons(on) {
 }
 
 function publishIcons(found) {
+  for (const [key, icon] of found) foundIcons().set(key, icon);
   const all = shared(KEY.spaceIcons) ?? {};
   if (found.every(([key, icon]) => all[key] === icon)) return;
   // Each folder a terminal passes through would otherwise stay listed as having none.

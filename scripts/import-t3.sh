@@ -49,6 +49,9 @@ write() {
 
   cp "$t3/layouts/herdr-t3.svg" "$to/layouts/t3-code-rushi.svg"
   cp "$t3/layouts/herdr-t3.json" "$to/tests/fixtures/herdr-t3.json"
+  # T3's icon lookup as it is: tests/check-icons.cjs runs it beside ours.
+  mkdir "$to/tests/fixtures/t3-project"
+  for f in store color space-arrival project; do cp "$t3/shared/$f.js" "$to/tests/fixtures/t3-project/"; done
   cp "$t3/layouts/herdr-t3.json" "$to/layouts/t3-code-rushi.json"
   rename "$to/layouts/t3-code-rushi.json"
   perl -pi -e 's/layouts\/herdr-t3\.svg/layouts\/t3-code-rushi.svg/' "$to/layouts/t3-code-rushi.json"
