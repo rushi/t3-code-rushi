@@ -18,7 +18,7 @@ const settle = async () => { for (let still = 0; still < 3; still = out ? 0 : st
 
 // One Herdr: mods in it share state and globalThis. `spaces`: name -> folder, live.
 function herdr(spaces, { checking = false } = {}) {
-  const h = { now: 1e6, state: {}, scans: [], app: tempDir("app"), folders: spaces, checking };
+  const h = { now: 1e6, state: {}, configs: [], scans: [], app: tempDir("app"), folders: spaces, checking };
   const list = () => Object.entries(h.folders).map(([name, folder]) => ({ id: name, name, folder, machine: null, tabs: [] }));
   h.context = vm.createContext({
     image: (src) => kit.elements()("image", src), svg: (src) => kit.elements()("svg", src), h_flex: kit.elements(),
@@ -26,7 +26,7 @@ function herdr(spaces, { checking = false } = {}) {
     shared: (k) => h.state[k], setShared: (k, v) => { h.state[k] = JSON.parse(JSON.stringify(v)); }, appHome: () => h.app,
     readTextFile: (p) => counted(fs.promises.readFile(p, "utf8").catch(() => null)),
     exec: (cmd, args, { cwd } = {}) => counted(new Promise((done) => {
-      if (args[1].includes("rev-parse")) h.scans.push(args.slice(3));
+      if (args[1].includes("rev-parse")) (args[1].includes(".herdr.json") ? h.configs : h.scans).push(args.slice(3));
       execFile(cmd, args, { cwd, maxBuffer: 1e8 }, (e, stdout) => done({ code: e ? e.code ?? 1 : 0, stdout }));
     })),
     fs: { exists: async (p) => fs.existsSync(p), mkdir: (...a) => counted(fs.promises.mkdir(...a)), writeFile: (...a) => counted(fs.promises.writeFile(...a)) },
@@ -72,7 +72,7 @@ function shop() {
     const h = herdr({ admin: `${root}/apps/admin/src`, web: `${root}/apps/web`, top: root, linked: link });
     h.draw(); await settle();
     assert.deepEqual(["admin", "web", "top", "linked"].map(h.icon), ["ADMIN", "BRAND", "BRAND", "ADMIN"], "the nearest .herdr.json, up to the project's top");
-    assert.equal(h.scans.length, 1, "one command for them all");
+    assert.deepEqual([h.configs.length, h.scans.length], [1, 0], "one command for them all, and none of T3's");
   }
   {
     const root = shop();
@@ -83,6 +83,7 @@ function shop() {
     h.draw(); await settle();
     assert.equal(h.icon("admin"), "BRAND", "one that names no icon is passed over");
     assert.equal(h.icon("web"), "FAVICON", "a missing file leaves it to T3's lookup, not to the .herdr.json above");
+    assert.deepEqual(kit.plain(h.scans), [[`${root}/apps/web`]], "T3 is asked only for what's left");
   }
   {
     // Outside Git a folder is its own project.
@@ -113,11 +114,12 @@ function shop() {
     h.ours.refreshIcons(); await settle();
     assert.equal(h.icon("top"), "BRAND", "a space no list drew is looked up too");
     h.ours.refreshIcons();
-    const before = h.scans.length;
+    const before = h.configs.length;
     for (let s = 0; s < 1200; s += 30) { h.now += 30000; h.ours.refreshIcons(); await settle(); h.draw(t3); await settle(); }
     await settle();
-    const own = h.scans.length - before;
-    assert.ok(own >= 19 && own <= 21, `${own} looks in 20 minutes: ours each minute, none of T3's`);
+    const own = h.configs.length - before;
+    assert.ok(own >= 19 && own <= 21, `${own} looks in 20 minutes, one a minute`);
+    assert.equal(h.scans.length, 0, "none of T3's own");
     assert.equal(h.icon("top"), "BRAND");
 
     h.state[ICONS] = { [JSON.stringify([null, root])]: null };

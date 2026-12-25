@@ -5,6 +5,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const kit = require("./check-kit.js");
 const element = kit.elements();
+// icon-config.js in front of the lookup has its own checks (tests/check-icons.cjs): here every folder goes on to T3's.
+const CONFIG = "const found = new Map(), foundIcons = () => found, lookUpConfigured = (on, dirs, take, rest) => rest(on, dirs);\n";
 
 function load(host = {}) {
   const state = {}, reads = { icons: 0, settings: 0 };
@@ -14,7 +16,7 @@ function load(host = {}) {
     shared: (k) => { if (k === "t3.spaceIcons") reads.icons++; return state[k]; }, setShared: (k, v) => { state[k] = v; },
     Buffer, createHash: require("node:crypto").createHash, Date, ...host,
   });
-  const src = ["store.js", "color.js", "space-arrival.js", "icon-config.js", "project.js"].map((f) => kit.strip(fs.readFileSync(path.join(__dirname, f), "utf8"))).join("\n");
+  const src = CONFIG + ["store.js", "color.js", "space-arrival.js", "project.js"].map((f) => kit.strip(fs.readFileSync(path.join(__dirname, f), "utf8"))).join("\n");
   vm.runInContext(src + "\nglobalThis.project = { projectMark, placeOf, monogramColor, monogram, linkedIcon, lookUpAll };", context);
   return { ...context.project, state, reads, context };
 }
@@ -198,7 +200,7 @@ const t = { background: "#000000", dim: "DIM" };
   {
     const sharedState = {};
     let lookCalls = 0, now = 1000;
-    const modSrc = ["store.js", "color.js", "space-arrival.js", "icon-config.js", "project.js"].map((f) => kit.strip(fs.readFileSync(path.join(__dirname, f), "utf8"))).join("\n");
+    const modSrc = CONFIG + ["store.js", "color.js", "space-arrival.js", "project.js"].map((f) => kit.strip(fs.readFileSync(path.join(__dirname, f), "utf8"))).join("\n");
     const sp = { id: "s1", name: "One", folder: "/proj", machine: null, tabs: [] };
     const ctx = vm.createContext({
       image: (src) => element("image", src), svg: (src) => element("svg", src), h_flex: () => element(),

@@ -9,7 +9,7 @@ import * as fs from "fs/promises";
 import { KEY } from "./store.js";
 import { alpha } from "./color.js";
 import { prepareSpace } from "./space-arrival.js";
-import { CONFIG_SCAN, configuredIcon, foundIcons } from "./icon-config.js";
+import { foundIcons, lookUpConfigured } from "./icon-config.js";
 
 // T3's project colors in its order, each as Tailwind's 400 (dark themes) and 600 (light).
 const PALETTE = [
@@ -106,20 +106,18 @@ const ICON_SCAN = `for d; do top=$(cd "$d" 2>/dev/null && git --no-optional-lock
   [ -n "$top" ] || top=$d; hit=
   for f in ${PLACES.join(" ")}; do [ -f "$top/$f" ] && { hit=$f; break; }; done
   last=; [ -f "$top/${FLUTTER_ICON}" ] && last=${FLUTTER_ICON}
-  printf '%s\\0%s\\0%s\\0' "$top" "$hit" "$last"
-  ${CONFIG_SCAN}; printf '\\0'; done`;
+  printf '%s\\0%s\\0%s\\0' "$top" "$hit" "$last"; done`;
 
 // The icon of the project each folder is in, copied under the app's folder (images show only from there); null if it has
 // none, undefined if it couldn't be read. All through exec and readTextFile, so another machine's space works the same.
 async function lookUpAll(on, dirs) {
   const out = (await exec("sh", ["-c", ICON_SCAN, "sh", ...dirs], { on })).stdout.split("\0");
-  return Promise.all(dirs.map((dir, i) => finishLook(on, out[4 * i] || dir, out[4 * i + 1] || null, out[4 * i + 2] || null, out[4 * i + 3])
+  return Promise.all(dirs.map((dir, i) => finishLook(on, out[3 * i] || dir, out[3 * i + 1] || null, out[3 * i + 2] || null)
     .catch(() => undefined)));
 }
 
-async function finishLook(on, root, hit, fallback, configs = "") {
+async function finishLook(on, root, hit, fallback) {
   const first = async (paths) => (await exec("sh", ["-c", 'for f; do [ -f "$f" ] && { printf %s "$f"; exit; }; done', "sh", ...paths], { cwd: root, on })).stdout || null;
-  hit = await configuredIcon(configs.split("\n").filter(Boolean), (f) => readTextFile(`${root}/${f}`, { on }), first) ?? hit;
   for (const page of PAGES) {
     if (hit) break;
     const link = linkedIcon((await readTextFile(`${root}/${page}`, { on })) ?? ""), href = link?.replace(/^\//, "");
@@ -201,7 +199,7 @@ async function scanIcons(on) {
   const batch = [...iconsDue.get(on)];
   iconsDue.delete(on);
   try {
-    const found = await lookUpAll(on, batch.map(([, folder]) => folder));
+    const found = await lookUpConfigured(on, batch.map(([, folder]) => folder), finishLook, lookUpAll);
     publishIcons(batch.map(([key], i) => [key, found[i]]).filter(([, icon]) => icon !== undefined));
   } catch {} // a machine away, no sh: the next look tries again
   if (iconsDue.has(on)) scanIcons(on);

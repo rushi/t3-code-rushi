@@ -1,10 +1,14 @@
 // A project's icon as its own .herdr.json names it: { "icon": "brand/logo.svg" }, the path relative to that file.
+import { exec, readTextFile } from "herdr";
 
-// After ICON_SCAN (project.js) has folder $d and its project's $top: the folders from $d up to there with a .herdr.json, nearest
-// first, a line each, as ./apps/admin. Real paths, as git prints them: $d may come through a symlink.
-export const CONFIG_SCAN = `r=$(cd "$top" 2>/dev/null && pwd -P); p=$(cd "$d" 2>/dev/null && pwd -P)
-  while [ -n "$r" ]; do case $p/ in "$r"/*) ;; *) break;; esac
-    [ -f "$p/.herdr.json" ] && printf '.%s\\n' "\${p#"$r"}"; p=\${p%/*}; done`;
+// Each folder's project top, as project.js has it, and the folders from it up to there with a .herdr.json, nearest first, a line
+// each, as ./apps/admin; NUL-separated, one command for them all. Real paths, as git prints them: a folder may come through a symlink.
+const CONFIG_SCAN = `for d; do p=$(cd "$d" 2>/dev/null && pwd -P)
+  top=$(cd "$d" 2>/dev/null && git --no-optional-locks -c core.fsmonitor=false rev-parse --show-toplevel 2>/dev/null); [ -n "$top" ] || top=$p
+  printf '%s\\0' "$top"
+  while [ -n "$top" ]; do case $p/ in "$top"/*) ;; *) break;; esac
+    [ -f "$p/.herdr.json" ] && printf '.%s\\n' "\${p#"$top"}"; p=\${p%/*}; done
+  printf '\\0'; done`;
 
 /**
  * The icon a .herdr.json in `dir` names, relative to the project's top. null: one that can't be used (outside the project, or
@@ -25,13 +29,23 @@ export function readIconPath(dir, text) {
   return path.join("/");
 }
 
-/** The nearest .herdr.json that names an icon decides, even when its file is gone: null leaves it to T3's lookup. */
-export async function configuredIcon(dirs, read, first) {
-  for (const dir of dirs) {
-    const icon = readIconPath(dir, await read(`${dir}/.herdr.json`));
-    if (icon !== undefined) return icon && first([icon]);
-  }
-  return null;
+/**
+ * project.js's lookUpAll, `.herdr.json` first: the nearest that names an icon decides. Folders without one, or whose file can't
+ * be had, go on to `rest`, T3's lookup. `take` copies a file in and gives its place, project.js's finishLook.
+ * @param {string | null} on @param {string[]} dirs
+ */
+export async function lookUpConfigured(on, dirs, take, rest) {
+  const out = (await exec("sh", ["-c", CONFIG_SCAN, "sh", ...dirs], { on })).stdout.split("\0");
+  const own = await Promise.all(dirs.map(async (_dir, i) => {
+    const top = out[2 * i];
+    for (const dir of (out[2 * i + 1] ?? "").split("\n").filter(Boolean)) {
+      const icon = readIconPath(dir, await readTextFile(`${top}/${dir}/.herdr.json`, { on }));
+      if (icon !== undefined) return icon && take(on, top, icon, null).catch(() => null);
+    }
+    return null;
+  }));
+  const left = dirs.filter((_dir, i) => !own[i]), theirs = left.length ? await rest(on, left) : [];
+  return own.map((icon) => icon || theirs.shift());
 }
 
 /** What our copies found, by project.js's iconKey: T3's mods write their own answers over the shared ones (icon-share.js). */
