@@ -5,6 +5,7 @@
     "version": "0.1.10"
   },
   "type": "row",
+  "title": "T3 Code (Rushi)",
   "preview": "layouts/t3-code-rushi.svg",
   "options": {
     "after_away": {
@@ -92,7 +93,7 @@
       "size": {
         "px": 256
       },
-      "min": 208,
+      "min": 243,
       "max": 480,
       "background": "chrome",
       "resizable": false
@@ -222,7 +223,8 @@
           "active": "panel-empty",
           "children": [
             { "id": "files", "type": "block", "content": { "mod": "t3-files" } },
-            { "id": "panel-empty", "type": "block", "content": { "mod": "t3-chrome", "props": { "part": "surface-empty" } } }
+            { "id": "panel-empty", "type": "block", "content": { "mod": "t3-chrome", "props": { "part": "surface-empty" } } },
+            { "id": "review", "type": "block", "content": { "mod": "review" } }
           ]
         }
       ],

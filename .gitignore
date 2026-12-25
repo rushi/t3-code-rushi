@@ -1,0 +1,8 @@
+.DS_Store
+
+# Specs and plans stay local
+docs/*-design-*.md
+docs/*-plan-*.md
+.build/
+gpui-kit.d.ts
+jsconfig.json
