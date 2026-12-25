@@ -15,7 +15,8 @@ What differs from T3's rules:
 - A working mark may spin. T3 keeps it still; here the person chose motion, and the layout option `working_mark` turns it off.
 - These don't exist here: changelogs, translations, recipes, `docs/user/`, the standalone repositories, `scripts/sync.sh` and the demo window.
 - A shared module is one file in `shared/`. `scripts/build.sh` puts it into `.build/mods/`, so no mod folder holds a copy.
-- `t3-tokens.md`, `storage.md`, `GLOSSARY.md` and the specs describe T3. Where our two lists differ, the code is the truth.
+- Everything is in English. T3 writes `GLOSSARY.md` and `layout-implementation.md`, `storage.md` and `t3-tokens.md` in `docs/internals/` in Chinese; ours are translations, kept on `main`. `tests/check-english.cjs` fails on Chinese anywhere but in test data.
+- Those and the specs describe T3. Where our two lists differ, the code is the truth.
 
 ## Where code goes
 
@@ -39,7 +40,7 @@ The person's Herdr is live: read its state, never drive, restart or stop it. The
 ## Taking a new version of herdr-t3
 
 1. In a herdr-t3 checkout: `git pull`, then its own `scripts/update.sh`, so the installed T3 is the same version.
-2. `scripts/import-t3.sh <herdr-t3 checkout>`
+2. `scripts/import-t3.sh <herdr-t3 checkout>`. It lists the Chinese docs T3 changed: carry each change over to our translation. If it stops at a section name it doesn't know, add the name to `scripts/english.pl`.
 3. `git merge vendor/herdr-t3`
 4. A conflict in a T3 file. What T3 changed: `git diff vendor/herdr-t3~1 vendor/herdr-t3 -- <file>`. What we had: `git diff vendor/herdr-t3~1 HEAD -- <file>`.
    - Around one of our calls: take T3's new code and put the call back.

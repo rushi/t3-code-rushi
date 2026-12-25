@@ -6,6 +6,6 @@ const { ROOT, git } = require("./kit.cjs");
 
 const DATA = ["mods/rushi-inbox/check-inbox.cjs", "scripts/english.pl", "shared/check-project.cjs", "tests/check-import.cjs"];
 const chinese = git(ROOT, "ls-files", "-co", "--exclude-standard").split("\n")
-  .filter((f) => /\.(md|js|cjs|json|sh|pl|ts|svg)$/.test(f) && fs.existsSync(path.join(ROOT, f)) && /[\p{Script=Han}「」]/u.test(fs.readFileSync(path.join(ROOT, f), "utf8")));
+  .filter((f) => /\.(md|js|cjs|json|sh|pl|ts|svg)$/.test(f) && fs.existsSync(path.join(ROOT, f)) && /[\p{Script=Han}\u300c\u300d]/u.test(fs.readFileSync(path.join(ROOT, f), "utf8")));
 assert.deepEqual(chinese, DATA);
 console.log("ok: in English.");
