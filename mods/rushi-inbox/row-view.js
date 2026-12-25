@@ -3,6 +3,7 @@ import { v_flex, h_flex, Popup } from "gpui-base";
 import { settings, props } from "herdr";
 import { namer } from "./name.js";
 import { projectMark } from "./project.js";
+import { sidebarLook, styleTitle } from "./look.js";
 import { glow, tip, tipMark, keyOf } from "./tip.js";
 import { MOTION } from "./motion.js";
 import { detailsLive, detailsFor, detailsLine, detailsCard } from "./details.js";
@@ -29,7 +30,7 @@ export function inboxRowView(view, t, model, actions, drag) {
   const { now, ps, sp, facts, state, viewing, running, woke, busy, pins, started, since, wake, hidden, napUntil, settledAt } = model;
   const { settle, unsettle, away, pick, unpinRow } = actions;
   const { dragging, plan, verb, badge, swept, row, open, sweepFrom, justDropped } = drag;
-  const zoom = Number(settings()?.zoom) || 1;
+  const zoom = Number(settings()?.zoom) || 1, look = sidebarLook();
   const title = namer({ terminals: model.all, spaces: sp });
   const checkouts = view.worktrees.frame();
   const hover = (a) => (on, cx) => {
@@ -182,7 +183,7 @@ export function inboxRowView(view, t, model, actions, drag) {
         .child(div().flex_1().min_w(0).truncate().child(a.space_name ?? ""))
         .child(corner))
       .child(h_flex().h(20).mt(4).gap(6).items_center()
-        .child(div().flex_1().min_w(0).truncate().text_size(14).when(leads, (el) => el.font_medium())
+        .child(styleTitle(div(), look).flex_1().min_w(0).truncate().when(leads, (el) => el.font_medium())
           .text_color(leads || over || swept(a) ? t.foreground : t.muted).child(title(a)))
         // Marks go on the third line when there is one, as in T3, so the title keeps its whole line.
         .when(Boolean(marks) && !branch, (el) => el.child(marks)))
@@ -223,7 +224,7 @@ export function inboxRowView(view, t, model, actions, drag) {
       .when(on, (el) => el.bg(t.selected))
       .when(!on && !ghost && !dragging && !view.sweep?.moved, (el) => el.hover((s) => s.bg(t.hover)).active((s) => s.bg(t.selected)))
       .child(h_flex().id(`slim-mark-${a.address}`).size(16).flex_none().items_center().justify_center().opacity(bright ? 1 : 0.4).transition("opacity", MOTION).child(ghost ? mark : tipMark(view, t, `slim-space-${a.address}`, a.space_name, mark, { delay })))
-      .child(div().flex_1().min_w(0).truncate().when(on, (el) => el.font_medium()).text_color(bright ? t.foreground : t.muted).child(title(a)))
+      .child(styleTitle(div(), look).flex_1().min_w(0).truncate().when(on, (el) => el.font_medium()).text_color(bright ? t.foreground : t.muted).child(title(a)))
       .child(ghost ? (verb ? badge(verb) : div()) : swept(a) ? badge(view.sweep.action === "unsnooze" ? "wake" : "unsettle")
         // T3's corner: the time fades out on hover as the undo arrow fades in over it.
         : h_flex().id(`slim-corner-${a.address}`).relative().h(24).min_w(32).flex_none().items_center().justify_end()

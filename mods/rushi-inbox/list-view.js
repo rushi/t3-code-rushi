@@ -7,6 +7,7 @@ import { focusStop, onStop, stop } from "./focus.js";
 import { inboxTop } from "./filter.js";
 import { FIRST, MORE, ago } from "./row-model.js";
 import { projectMark } from "./project.js";
+import { sidebarLook, styleTitle } from "./look.js";
 
 // T3's slim rows and Show more (h-9) and its shelves' headers (h-8), logical px.
 export const SLIM = 36, SHELF = 32;
@@ -22,6 +23,7 @@ export function searchList(view, t, model, results) {
     .when(Boolean(view.searchScroll), (el) => el.track_scroll(view.searchScroll))
     .on_scroll_wheel(() => view.cancelReveal());
   list.child(div().id("inbox-search-top-pad").flex_none().h(LIST_TOP - STACK));
+  const look = sidebarLook();
   for (const [i, { a, title }] of results.entries()) {
     indices.set(a.address, i + 1);
     const active = a.address === view.inline.at, current = a.address === inView;
@@ -32,7 +34,7 @@ export function searchList(view, t, model, results) {
       .on_mouse_move((_e, cx) => view.highlightInline(a.address, cx))
       .on_click((_e, cx) => view.submitInline(cx, a.address))
       .child(projectMark("mods/rushi-inbox", space, 16, t, ps))
-      .child(div().flex_1().min_w(0).truncate().font_medium().child(title))
+      .child(styleTitle(div(), look).flex_1().min_w(0).truncate().font_medium().child(title))
       .when(time > 0, (el) => el.child(div().flex_none().text_size(12).text_color(t.dim).child(ago(time, now)))));
   }
   if (!results.length) list.child(div().px(8).py(24).text_center().text_size(12).text_color(t.dim).child("No matching cards."));

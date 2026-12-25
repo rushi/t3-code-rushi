@@ -16,6 +16,8 @@ import { pin } from "./pins.js";
 import { openMenu } from "./menu.js";
 import { button, radiusOf } from "./button.js";
 import { alpha } from "./color.js";
+import { sidebarLook, styleTitle } from "./look.js";
+import { rowMark } from "./marks.js";
 
 // T3's one-line row and shelf or folder header, and its list's 1px between items (gap-px).
 const ROW = 36, HEAD = 32, HEAD_GAP = 8;
@@ -62,7 +64,7 @@ function agentSubRow(view, t, s, st, shown, card, ghost) {
     .child(h_flex().size(16).flex_none().items_center().justify_center()
       .when(Boolean(pic), el => el.child(pic)))
     .child(h_flex().flex_1().min_w(0).overflow_hidden()
-      .child(div().min_w(0).truncate().when(on, (el) => el.font_medium()).text_color(on || over ? t.foreground : t.muted).child(name)))
+      .child(styleTitle(div(), view.look).min_w(0).truncate().when(on, (el) => el.font_medium()).text_color(on || over ? t.foreground : t.muted).child(name)))
     .child(agentStatus(view, t, { status: st }, "", ghost ? undefined : `sub-status-${k.address}`));
   if (ghost) return base;
   return stop(view, t, rowId, base
@@ -88,7 +90,7 @@ function agentSubRow(view, t, s, st, shown, card, ghost) {
 
 export function agentStatus(view, t, a, note = "", id) {
   // Idle: a ring. Every mark is 12 wide, as T3's one-line row, flush right, so the column ends where Spaces' git info does.
-  const mark = statusMark("mods/rushi-agents", t, a.status) ?? div().size(6).flex_none().rounded_full()
+  const mark = rowMark(t, a.status, view.look) ?? statusMark("mods/rushi-agents", t, a.status) ?? div().size(6).flex_none().rounded_full()
     .when(a.status === "idle", (el) => el.border(1.5).border_color(t.idle ?? t.dim));
   const label = (STATUS_WORD[a.status] ?? "Unknown") + note;
   const el = h_flex().size(20).flex_none().items_center().justify_end()
@@ -97,6 +99,7 @@ export function agentStatus(view, t, a, note = "", id) {
 }
 
 export function agentEntries(view, t, { list, all, shown, ps, sp, now, byPriority, facts, listed, groups }) {
+  view.look = sidebarLook();
   const viewing = (a) => facts.get(a.address).viewed;
   const withKids = (a) => {
     const subs = kidTree(all, a.address);
@@ -210,7 +213,7 @@ export function agentEntries(view, t, { list, all, shown, ps, sp, now, byPriorit
       // Short of room the space wraps under the name, where the row's one line clips it, and the name has the width: never a stub.
       // The name's line is as tall as the row, so a wrapped line starts outside it.
       .child(h_flex().flex_1().min_w(0).h(ROW).flex_wrap().overflow_hidden().gap(10).items_center()
-        .child(div().min_w(0).truncate().line_height(`${ROW}px`).when(on || st === "blocked" || st === "done", (el) => el.font_medium()).text_color(leads ? t.foreground : t.muted).child(name))
+        .child(styleTitle(div(), view.look).min_w(0).truncate().line_height(`${ROW}px`).when(on || st === "blocked" || st === "done", (el) => el.font_medium()).text_color(leads ? t.foreground : t.muted).child(name))
         .when(Boolean(where), el => el.child(div().flex_none().whitespace_nowrap().text_size(12).text_color(t.dim).child(where))))
       .child(h_flex().when(!ghost, el => el.id(`controls-${a.address}`)).flex_none().items_center().gap(4)
         .when(subs.length > 0, el => el.child(fold(a, subs, ghost)))

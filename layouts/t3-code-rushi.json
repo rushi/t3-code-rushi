@@ -21,6 +21,33 @@
       "description": "What fills Home: its own page, a terminal in your home folder, or an installed wallpaper.",
       "default": "t3-home",
       "choices": [{ "value": "t3-home", "label": "Default" }, { "value": "terminal", "label": "Terminal" }]
+    },
+    "sidebar_font": {
+      "kind": "choice",
+      "label": "Session title font",
+      "description": "The font of session titles in the sidebar. A narrow one fits longer titles.",
+      "default": "Avenir Next Condensed",
+      "choices": [{ "value": "Avenir Next Condensed", "label": "Avenir Next Condensed" }, { "value": "Arial Narrow", "label": "Arial Narrow" }, { "value": "interface", "label": "Interface font" }]
+    },
+    "sidebar_font_size": {
+      "kind": "choice",
+      "label": "Session title size",
+      "default": "14",
+      "choices": [{ "value": "12", "label": "12" }, { "value": "13", "label": "13" }, { "value": "14", "label": "14" }]
+    },
+    "working_mark": {
+      "kind": "choice",
+      "label": "Working mark",
+      "description": "How the sidebar marks a session at work. A spinner redraws the window all the time, which costs some battery.",
+      "default": "spinner",
+      "choices": [{ "value": "spinner", "label": "Spinner" }, { "value": "dashed", "label": "Still circle" }]
+    },
+    "folder_click": {
+      "kind": "choice",
+      "label": "Clicking a folder",
+      "description": "What a click on a folder's name does in the sidebar. Its arrow always folds it.",
+      "default": "nothing",
+      "choices": [{ "value": "nothing", "label": "Does nothing" }, { "value": "fold", "label": "Folds it" }]
     }
   },
   "divider": { "width": 1, "color": "border" },
