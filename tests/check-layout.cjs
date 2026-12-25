@@ -12,6 +12,7 @@ assert.deepEqual(["agents", "inbox", "review"].map((id) => findNode(ours, id)?.c
 assert.ok(findNode(ours, "panel-body").children.some((n) => n.id === "review"), "Review is a page of the space panel");
 assert.deepEqual(findNode(ours, "inbox").content.props, findNode(t3, "inbox").content.props);
 assert.equal(ours.title, "T3 Code (Rushi)");
+assert.equal(findNode(ours, "sidebar-lists").active, "lists", "opens on Spaces and Agents; T3 opens on the Inbox");
 assert.ok(fs.existsSync(path.join(ROOT, ours.preview)));
 // T3's own mods read these.
 for (const [id, option] of Object.entries(t3.options)) assert.deepEqual(ours.options[id], option);

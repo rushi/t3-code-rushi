@@ -18,6 +18,7 @@ Installing again keeps the shortcuts you changed or removed for this layout. To 
 
 ## What differs from herdr-t3
 
+- The sidebar opens on Lists (Spaces and Agents), not the Inbox. `cmd-shift-l` switches between them.
 - In Lists, a folder is a small label with its sessions indented under it. Clicking its name does nothing; its arrow folds it.
 - A session at work shows a spinner, and session titles use a narrower font.
 - Renaming a tab that holds several sessions shows on each of them, as `tab name · session title`.
