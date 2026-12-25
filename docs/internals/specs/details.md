@@ -40,7 +40,7 @@ Sources: T3 `09a54f01` `chat/threadDetailsPanelStyles.ts`, `ThreadDetailsSection
 
 - A `split()` row. The main half is the icon, the name, then in 12px `dim` the range the live Review tab shows: only `review.shown` written by a Review tab that still exists (matching `born`), otherwise nothing. Same words as Review's range button; a commit shows its title.
 - The main half shows Review on that range, else its default.
-- The chevron opens the range menu under the row: as wide as the row, 4 below, rows from t3-tokens「菜单行」. Review's ranges only: no base, no `‹ ›`. Only the shown range is checked; before Review has shown one, nothing is.
+- The chevron opens the range menu under the row: as wide as the row, 4 below, rows from t3-tokens "Menu row". Review's ranges only: no base, no `‹ ›`. Only the shown range is checked; before Review has shown one, nothing is.
 - Commits opens beside it in its own popup, 320 wide (T3 `w-80`), list at most 320 high, placed with `submenu.js` `subPlace` next to the Commits row.
 - Choosing a range shows Review on it and closes Details.
 - Counts, commits and refs are read afresh on every opening, outside render; a late read applies only if its token, root, space and base haven't changed. No Git writes, no PR rows.
@@ -54,7 +54,7 @@ Sources: T3 `09a54f01` `chat/threadDetailsPanelStyles.ts`, `ThreadDetailsSection
 
 - Opened by keys (`cmd-shift-b`, Enter or Space on its button: `toggleDetails` with no press puts `litProp(true)` in its props), its first control has the keyboard with the focus ring; by the pointer, the card has it and nothing is ringed until the first arrow.
 - ↑/↓, Home, End and typing move between rows as a menu's (`list.js` `menuKeys` over `detailsGrid`), wrapping and keeping the half; ←/→ move between a split's halves and stop at its ends. The machine row isn't in the walk. Tab, Enter and Space work as on every stop: Enter and Space are the control's click.
-- A row's menu opened by keys hangs under that row (from `props.at` and the row's top: no press to measure) with its first row lit (t3-tokens「菜单行」). When it closes, the keyboard returns to the chevron that opened it (`popup-menu.js` `backTo`, run in its close, never in render), unless the focused terminal changed meanwhile, as when an action ran beside it.
+- A row's menu opened by keys hangs under that row (from `props.at` and the row's top: no press to measure) with its first row lit (t3-tokens "Menu row"). When it closes, the keyboard returns to the chevron that opened it (`popup-menu.js` `backTo`, run in its close, never in render), unless the focused terminal changed meanwhile, as when an action ran beside it.
 - Escape closes one layer at a time; on the card, it closes Details and gives the keyboard back to the source terminal.
 - Opening an editor keeps the popup; running an action closes only its menu.
 - Opening captures the space, tab, terminal and cwd. An action's explicit cwd wins. When the source changes, the popup closes.
