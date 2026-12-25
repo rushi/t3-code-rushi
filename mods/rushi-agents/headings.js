@@ -10,8 +10,8 @@ import { STATUS_WORD } from "./status-mark.js";
 import { glow, tip } from "./tip.js";
 
 export const HEAD = 32;
-// How far a folder's sessions stand in: their icon under its name, past its own 16 and the 10 between.
-export const INDENT = 26;
+// How far a folder's sessions stand in: enough to read as under it, with the width left to their titles.
+export const INDENT = 8;
 
 /**
  * `ghost`: drawn for its leaving, without handlers or ids. `mark`: a folder's icon. `count`: shown when there is one.

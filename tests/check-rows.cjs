@@ -111,14 +111,14 @@ const heading = (h, id) => find(h.tree, id), left = (row) => row.style.pl ?? row
   assert.ok(h.row("t1")); assert.equal(bubbled, 1, "the arrow's click isn't the name's too, which would fold it back");
 }
 {
-  // Sessions stand 26 in from their folder; with no folder above, they don't.
+  // Sessions stand 8 in from their folder; with no folder above, they don't.
   const kid = { address: "t9", space: "shop", status: "working", parent: "t1", title: "Read the ledger" };
   const line = (h) => walk(h.row("t9")).find((n) => n.style.h === 22).style.left;
   const grouped = sidebar({ agents: [...AGENTS, kid] }), priority = sidebar({ agents: [...AGENTS, kid], sort: "priority" }), pinned = sidebar({ agents: [...AGENTS, kid], pins: ["t1"] });
   for (const h of [grouped, priority, pinned]) h.fire("fold-t1", "on_click", {});
-  assert.deepEqual([left(grouped.row("t1")), left(grouped.row("t3")), left(grouped.row("t9")), line(grouped)], [34, 34, 54, 41.25]);
+  assert.deepEqual([left(grouped.row("t1")), left(grouped.row("t3")), left(grouped.row("t9")), line(grouped)], [16, 16, 36, 23.25]);
   assert.deepEqual([left(priority.row("t1")), left(priority.row("t9")), line(priority)], [8, 28, 15.25]);
-  assert.deepEqual([left(pinned.row("t1")), left(pinned.row("t9")), left(pinned.row("t2"))], [8, 28, 34], "Pinned has no folder above it");
+  assert.deepEqual([left(pinned.row("t1")), left(pinned.row("t9")), left(pinned.row("t2"))], [8, 28, 16], "Pinned has no folder above it");
 }
 {
   // "Pinned" and the priority sections fold by their arrow alone too. Idle starts folded.
