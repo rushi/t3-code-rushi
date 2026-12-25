@@ -80,4 +80,58 @@ const AGENTS = [
   assert.equal(h.title("t9", "Read the ledger").style.font_family, "Avenir Next Condensed", "a sub-agent's too");
   assert.equal(h.mark("t9").style.spin, 900);
 }
-console.log("ok: Lists' rows, in the font and with the marks the options give.");
+
+// A folder is a label, not a row: nothing about it answers a click but its arrow, and right-click still opens the space's menu.
+const heading = (h, id) => find(h.tree, id), left = (row) => row.style.pl ?? row.style.px;
+{
+  const h = sidebar({ agents: AGENTS }), head = heading(h, "sp-shop"), arrow = find(head, "chevron-sp-shop");
+  assert.deepEqual([head.handlers.on_click, head.style.role, head.hoverStyle, head.style.active], [undefined, undefined, {}, undefined]);
+  const name = walk(head).find((n) => n.items?.length === 1 && n.items[0] === "shop");
+  assert.deepEqual([name.style.text_size ?? head.style.text_size, name.style.text_color ?? head.style.text_color], [12, "DIM"]);
+  assert.equal(walk(head).find((n) => n.style.rounded === 4 && n.style.size)?.style.size, 16, "the project's mark, its size and color kept");
+  assert.deepEqual([arrow.style.h, arrow.style.w, arrow.style.role, arrow.style.accessibility_label], [28, 28, "button", "Collapse shop"]);
+  h.fire("sp-shop", "on_mouse_down:right", {});
+  assert.deepEqual([h.menus.length, h.calls], [1, []], "the space's menu");
+
+  h.fire("chevron-sp-shop", "on_click", {});
+  assert.deepEqual([h.row("t1"), h.row("t2"), h.row("t3")], [null, null, null], "its arrow folds it");
+  assert.ok(h.row("t4"), "only it");
+  assert.ok(strings(heading(h, "sp-shop")).includes("3"), "folded, how many it hides");
+  assert.equal(find(h.tree, "chevron-sp-shop").style.accessibility_label, "Expand shop");
+  assert.ok(walk(heading(h, "sp-shop")).some((n) => n.style.role === "status" && n.style.bg === "WORKING"), "and that one of them is at work");
+  h.fire("chevron-sp-shop", "on_click", {});
+  assert.ok(h.row("t1"));
+}
+{
+  const h = sidebar({ agents: AGENTS, options: { folder_click: "fold" } });
+  let bubbled = 0;
+  assert.ok(heading(h, "sp-shop").hoverStyle.bg);
+  h.fire("sp-shop", "on_click", {}); assert.equal(h.row("t1"), null, "a click on its name folds it, when asked to");
+  fire(find(h.tree, "chevron-sp-shop"), "on_click", {}, { stop_propagation() { bubbled++; }, notify() {} }); h.render();
+  assert.ok(h.row("t1")); assert.equal(bubbled, 1, "the arrow's click isn't the name's too, which would fold it back");
+}
+{
+  // Sessions stand 26 in from their folder; with no folder above, they don't.
+  const kid = { address: "t9", space: "shop", status: "working", parent: "t1", title: "Read the ledger" };
+  const line = (h) => walk(h.row("t9")).find((n) => n.style.h === 22).style.left;
+  const grouped = sidebar({ agents: [...AGENTS, kid] }), priority = sidebar({ agents: [...AGENTS, kid], sort: "priority" }), pinned = sidebar({ agents: [...AGENTS, kid], pins: ["t1"] });
+  for (const h of [grouped, priority, pinned]) h.fire("fold-t1", "on_click", {});
+  assert.deepEqual([left(grouped.row("t1")), left(grouped.row("t3")), left(grouped.row("t9")), line(grouped)], [34, 34, 54, 41.25]);
+  assert.deepEqual([left(priority.row("t1")), left(priority.row("t9")), line(priority)], [8, 28, 15.25]);
+  assert.deepEqual([left(pinned.row("t1")), left(pinned.row("t9")), left(pinned.row("t2"))], [8, 28, 34], "Pinned has no folder above it");
+}
+{
+  // "Pinned" and the priority sections fold by their arrow alone too. Idle starts folded.
+  const h = sidebar({ agents: AGENTS, sort: "priority", pins: ["t4"] });
+  for (const id of ["pinned", "sec-2", "sec-1"]) assert.equal(heading(h, id).handlers.on_click, undefined, id);
+  assert.deepEqual([h.row("t2"), strings(heading(h, "sec-1"))], [null, ["Idle", "1"]]);
+  h.fire("chevron-sec-1", "on_click", {}); assert.ok(h.row("t2"));
+  h.fire("chevron-pinned", "on_click", {}); assert.equal(h.row("t4"), null);
+}
+{
+  // A click anywhere on a session opens it.
+  const h = sidebar({ agents: AGENTS });
+  h.fire("ag-t3", "on_click", {});
+  assert.deepEqual(h.calls.map(kit.plain), [["agent.focus", { terminal: "t3" }]]);
+}
+console.log("ok: Lists' folders and sessions, apart to the eye and to a click.");
