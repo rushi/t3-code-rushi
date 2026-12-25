@@ -1,14 +1,12 @@
 // The Lists sidebar's rows (rushi-agents), drawn whole by its own view in a fake Herdr: grouped by space unless a case says otherwise.
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const vm = require("node:vm");
 const kit = require("../shared/check-kit.js");
-const { ROOT } = require("./kit.cjs");
+const { readMod } = require("./kit.cjs");
 const element = kit.elements({ args: "auto" }), { find, fire, walk, strings } = kit;
 
 const PROGRAMS = { claude: { key: "claude", name: "Claude Code", agent: true, icon: "icons/claude.svg" }, omp: { key: "omp", name: "Oh My Pi", agent: true, icon: "icons/omp.svg" } };
-const read = (name) => fs.readFileSync([`mods/rushi-agents/${name}`, `shared/${name}`].map((f) => path.join(ROOT, f)).find((f) => fs.existsSync(f)), "utf8");
+const read = readMod("rushi-agents");
 const SOURCE = kit.bundle(read, "main.js", (name, src) => name === "button.js"
   ? `const { button, radiusOf, GROUP_GAP } = (() => {\n${kit.strip(src)}\nreturn { button, radiusOf, GROUP_GAP }; })();` : null);
 const t = { background: "#000000", foreground: "#ffffff", dim: "DIM", muted: "MUTED", working: "WORKING", blocked: "#ffff00", done: "DONE", idle: "IDLE", ansi1: "#ff0000", hover: "HOVER", selected: "SELECTED", input: "INPUT" };

@@ -34,7 +34,7 @@ function home({ without = [], keys = KEYS, check = 0 } = {}) {
 {
   const h = home(), before = h.others(), done = h.install();
   assert.equal(done.code, 0, done.err);
-  for (const f of ["mods/rushi-agents/main.js", "mods/rushi-agents/project.js", "mods/rushi-inbox/project.js", "mods/rushi-agents/icons/check.svg",
+  for (const f of ["mods/rushi-agents/main.js", "mods/rushi-agents/project.js", "mods/rushi-inbox/project.js", "mods/rushi-links/link.js", "mods/rushi-agents/icons/check.svg",
     "layouts/t3-code-rushi.json", "layouts/t3-code-rushi.svg"]) assert.ok(h.has(f), f);
   assert.deepEqual(files(path.join(h.dir, "mods/rushi-inbox")).filter((f) => /^check|\.d\.ts|jsconfig/.test(f)), [], "no checks or type files");
   assert.deepEqual(h.others(), before, "T3, Review and herdr-t3's layout untouched");

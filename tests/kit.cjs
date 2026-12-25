@@ -31,6 +31,11 @@ const script = (name, args = [], env = {}, root = ROOT) => {
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
 
+const put = (root, name, text) => { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), text); };
+
+// A mod's file, else the shared one, as scripts/build.sh puts them together.
+const readMod = (mod) => (name) => fs.readFileSync([`mods/${mod}/${name}`, `shared/${name}`].map((f) => path.join(ROOT, f)).find((f) => fs.existsSync(f)), "utf8");
+
 const findNode = (n, id) => n?.id === id ? n : (n?.children ?? []).map((c) => findNode(c, id)).find(Boolean);
 
-module.exports = { ROOT, tempDir, files, hashTree, git, script, findNode };
+module.exports = { ROOT, tempDir, files, hashTree, git, script, findNode, put, readMod };

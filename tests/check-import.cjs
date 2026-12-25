@@ -2,11 +2,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { files, git, hashTree, script, tempDir } = require("./kit.cjs");
+const { files, git, hashTree, put: putIn, script, tempDir } = require("./kit.cjs");
 
 // A T3 small enough to read: two mods we take, one we don't, and shared modules reached and not.
 const up = tempDir("t3");
-const put = (name, text) => { fs.mkdirSync(path.dirname(path.join(up, name)), { recursive: true }); fs.writeFileSync(path.join(up, name), text); };
+const put = (name, text) => putIn(up, name, text);
 const layout = `{ "id": "root", "preview": "layouts/herdr-t3.svg",
   "children": [{ "id": "agents", "content": { "mod": "t3-agents" } }, { "id": "inbox", "content": { "mod": "t3-inbox", "props": { "menu": "t3-menu" } } }] }\n`;
 const store = `export const KEY = { inboxRows: "t3-inbox.rows", agentsRows: "t3-agents.rows" };\n`;
@@ -21,6 +21,7 @@ put("mods/t3-inbox/main.js", `import { KEY } from "./store.js";\nrun("t3-inbox.u
 put("mods/t3-inbox/store.js", store);
 put("mods/t3-inbox/check-kit.js", "module.exports = {};\n");
 put("mods/t3-inbox/check-inbox.cjs", `require("./check-kit.js"); f.state["t3-inbox.rows"]; load("../t3-agents"); load("../t3-tabs");\n`);
+put("mods/t3-files/model.js", "export const filesRoot = 1;\n");
 put("mods/t3-tabs/main.js", `import { panel } from "./panel.js";\n`);
 put("shared/store.js", store);
 put("shared/tip.js", `import { alpha } from "./color.js";\nexport const tip = alpha;\n`);
@@ -31,6 +32,7 @@ put("shared/check-kit.js", "module.exports = {};\n");
 put("shared/check-color.cjs", `require("./check-kit.js");\n`);
 put("shared/check-tip.cjs", `require("../mods/t3-tabs/check-kit.js");\n`);
 put("shared/check-panel.cjs", "");
+put("shared/check-store.cjs", `path.join(__dirname, "icons/pierre");\n`);
 put("layouts/herdr-t3.json", layout);
 put("layouts/herdr-t3.svg", "<svg/>");
 put("types/herdr.d.ts", "");
@@ -48,11 +50,12 @@ assert.equal(done.code, 0, done.err);
 
 assert.deepEqual(files(dir), ["LICENSE", "docs/internals/specs/lists.md", "docs/internals/t3-rules.md", "layouts/t3-code-rushi.json",
   "layouts/t3-code-rushi.svg", "mods/rushi-agents/icons/pin.svg", "mods/rushi-agents/main.js", "mods/rushi-agents/mod.json", "mods/rushi-agents/rows.js",
-  "mods/rushi-inbox/check-inbox.cjs", "mods/rushi-inbox/main.js", "scripts/render-guard.cjs", "shared/check-color.cjs", "shared/check-kit.js", "shared/color.js",
-  "shared/store.js", "shared/tip.js", "tests/fixtures/herdr-t3.json",
+  "mods/rushi-inbox/check-inbox.cjs", "mods/rushi-inbox/main.js", "mods/rushi-links/model.js", "scripts/render-guard.cjs", "shared/check-color.cjs", "shared/check-kit.js",
+  "shared/check-panel.cjs", "shared/color.js", "shared/panel.js", "shared/store.js", "shared/tip.js", "tests/fixtures/herdr-t3.json",
   ...["color", "project", "space-arrival", "store"].map((f) => `tests/fixtures/t3-project/${f}.js`), "types/herdr.d.ts"],
   "what the two mods reach, each shared file once; no check that needs a mod we don't have");
 assert.match(done.out, /check-tip\.cjs/, "the check left out is named");
+assert.match(done.out, /check-store\.cjs/, "as is one needing assets we don't take");
 
 assert.match(read("mods/rushi-agents/main.js"), /"mods\/rushi-agents\/icons\/pin\.svg".*mod: "rushi-agents".*"rushi-agents-root"/);
 assert.match(read("mods/rushi-inbox/main.js"), /"rushi-inbox\.undo".*"t3-tabs\.undo".*herdr-t3-inbox/, "our own commands only");

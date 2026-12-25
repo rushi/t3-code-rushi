@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const kit = require("../shared/check-kit.js");
-const { ROOT, git, tempDir } = require("./kit.cjs");
+const { ROOT, git, put, tempDir } = require("./kit.cjs");
 
 const source = (dir, names) => names.map((f) => kit.strip(fs.readFileSync(path.join(dir, f), "utf8"))).join("\n");
 const OURS = source(path.join(ROOT, "shared"), ["store.js", "color.js", "space-arrival.js", "icon-config.js", "project.js", "icon-share.js"]);
@@ -47,7 +47,6 @@ function herdr(spaces, { checking = false } = {}) {
   return h;
 }
 
-const put = (root, name, text) => { fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true }); fs.writeFileSync(path.join(root, name), text); };
 const config = (icon) => JSON.stringify({ icon });
 function shop() {
   const root = path.join(tempDir("icons"), `my "shop" app`);

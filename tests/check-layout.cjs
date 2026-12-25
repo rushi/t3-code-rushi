@@ -9,6 +9,7 @@ const ours = load("layouts/t3-code-rushi.json"), t3 = load("tests/fixtures/herdr
 const ids = (n) => [n.id, ...(n.children ?? []).flatMap(ids)].filter(Boolean);
 assert.deepEqual(ids(ours).filter((id) => id !== "review").sort(), ids(t3).sort());
 assert.deepEqual(["agents", "inbox", "review"].map((id) => findNode(ours, id)?.content.mod), ["rushi-agents", "rushi-inbox", "review"]);
+assert.deepEqual(ours.link_handlers, ["rushi-links"]);
 assert.ok(findNode(ours, "panel-body").children.some((n) => n.id === "review"), "Review is a page of the space panel");
 assert.deepEqual(findNode(ours, "inbox").content.props, findNode(t3, "inbox").content.props);
 assert.equal(ours.title, "T3 Code (Rushi)");

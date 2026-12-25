@@ -1,6 +1,6 @@
 # T3 Code (Rushi)
 
-A Herdr App layout made from [herdr-t3](https://github.com/JinJieBeWater/herdr-t3). It runs beside herdr-t3 and uses T3's installed mods, except its two sidebar lists, which are our own copies: `rushi-agents` (Lists) and `rushi-inbox` (Inbox).
+A Herdr App layout made from [herdr-t3](https://github.com/JinJieBeWater/herdr-t3). It runs beside herdr-t3 and uses T3's installed mods, except its two sidebar lists, which are our own copies: `rushi-agents` (Lists) and `rushi-inbox` (Inbox). `rushi-links` is ours: it opens a Cmd-clicked file in Files.
 
 T3's working rules and code style apply here: @docs/internals/t3-rules.md
 

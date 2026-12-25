@@ -14,7 +14,9 @@ ts="--noUnusedLocals --noEmit --allowJs --checkJs --target ES2022 --module ES202
   --strictNullChecks false --noImplicitAny false --useUnknownInCatchVariables false --skipLibCheck"
 check_mod() {
   herdr-app check "$1" 2>&1 || { echo "FAIL herdr-app check $1"; return; }
-  bunx -p typescript tsc $ts "$1"*.js "$1"gpui-kit.d.ts types/*.d.ts 2>&1 || echo "FAIL tsc $1"
+  # `herdr-app check` gives a mod with no view (a link handler) no type file of its own: one of T3's is the same.
+  kit="$1"gpui-kit.d.ts; [ -f "$kit" ] || kit=$app/mods/t3-files/gpui-kit.d.ts
+  bunx -p typescript tsc $ts "$1"*.js "$kit" types/*.d.ts 2>&1 || echo "FAIL tsc $1"
 }
 # render-guard.cjs: what Herdr refuses while a view draws fails the check, as it would in the app. From the app's home, as T3 runs them.
 check_file() { (cd "$app" && node -r "$root/scripts/render-guard.cjs" "$root/$1" 2>&1) || echo "FAIL $1"; }

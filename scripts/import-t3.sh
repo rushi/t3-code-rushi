@@ -31,6 +31,11 @@ write() {
     find "$to/mods/rushi-$name" -name '*.js' -o -name '*.cjs' | while read -r f; do rename "$f"; done
   done
 
+  # Our link handler is ours, but it opens a file the way Files does: T3's root rule, and T3's panel.
+  mkdir "$to/mods/rushi-links"
+  git -C "$t3" show HEAD:mods/t3-files/model.js > "$to/mods/rushi-links/model.js"
+  needs "$root"/mods/rushi-links/*.js "$to/mods/rushi-links/model.js" 2>/dev/null >> "$to/.wanted"
+
   # What those need in turn, until nothing new turns up.
   while :; do
     before=$(find "$to/shared" -type f | wc -l)
@@ -47,6 +52,7 @@ write() {
     module=$(basename "$f" .cjs); module=${module#check-}
     [ -f "$to/shared/$module.js" ] || continue
     if grep -qE '\.\./mods/|extras/mods' "$f"; then echo "left out: $(basename "$f") needs a mod that isn't here"; continue; fi
+    if grep -q '"icons/' "$f"; then echo "left out: $(basename "$f") needs icons that aren't here"; continue; fi
     cp "$f" "$to/shared/"
   done
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts the layout, its two mods and its keys into a Herdr App home, beside herdr-t3. T3's and Review's files aren't written.
+# Puts the layout, its mods and its keys into a Herdr App home, beside herdr-t3. T3's and Review's files aren't written.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 app=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
@@ -13,7 +13,7 @@ done
 jq -e 'type == "object"' "$app/keys.json" >/dev/null 2>&1 || stop "$app/keys.json isn't a JSON object"
 
 "$root/scripts/build.sh"
-for mod in rushi-agents rushi-inbox; do
+for mod in rushi-agents rushi-inbox rushi-links; do
   out=$(herdr-app check "$root/.build/mods/$mod" 2>&1) || { echo "$out" >&2; stop "Herdr refuses $mod"; }
 done
 
@@ -36,7 +36,7 @@ jq --slurpfile base "$root/.build/base.json" '
       | .keys[$s] = (if $s == "layout:herdr-t3" then $mine else {} end)
           + ($given[$s] | with_entries(select(.key as $k | $removed | has($k) | not))) + $own)' "$app/keys.json" > "$root/.build/keys.json"
 
-for mod in rushi-agents rushi-inbox; do
+for mod in rushi-agents rushi-inbox rushi-links; do
   rsync -a --delete --delete-excluded --exclude '/check*' --exclude gpui-kit.d.ts --exclude jsconfig.json "$root/.build/mods/$mod/" "$app/mods/$mod/"
 done
 # The installed layout, if someone changed it since the last install, is kept beside the new one.

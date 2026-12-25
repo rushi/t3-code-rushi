@@ -12,7 +12,7 @@ scripts/install.sh
 
 Then pick **T3 Code (Rushi)** in Settings › Look. `cmd-alt-l` flips between this layout and herdr-t3.
 
-The installer adds two mods, one layout and its keys. It saves your `keys.json` first and leaves herdr-t3's and Review's files alone. Pins and settled agents are shared by both layouts.
+The installer adds three mods, one layout and its keys. It saves your `keys.json` first and leaves herdr-t3's and Review's files alone. Pins and settled agents are shared by both layouts.
 
 Installing again keeps the shortcuts you changed or removed for this layout. To get the standard ones back, delete `layout:t3-code-rushi` from `keys.json` and install again. Change the layout itself in this repository: an edit made to the installed copy is moved to a `.bak-` file beside it.
 
@@ -20,6 +20,7 @@ Installing again keeps the shortcuts you changed or removed for this layout. To 
 
 - The sidebar opens on Lists (Spaces and Agents), not the Inbox. `cmd-shift-l` switches between them.
 - In Lists, a folder is a small label with its sessions indented under it. Clicking its name does nothing; its arrow folds it.
+- Cmd-clicking a file path in a terminal opens it in the Files panel: a path with a folder in it, such as `docs/x.md` or `./README.md`. It works while the terminal is inside the space's own folder, so not in a space started in `~`. Binaries and files outside that folder open as before. Herdr also adds this handler to your other layouts; it only acts in one whose Files panel is T3's.
 - A session at work shows a spinner, and session titles use a narrower font.
 - Renaming a tab that holds several sessions shows on each of them, as `tab name · session title`.
 
